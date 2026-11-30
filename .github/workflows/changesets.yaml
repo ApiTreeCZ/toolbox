@@ -12,8 +12,10 @@ concurrency:
 jobs:
   status:
     runs-on: ubuntu-latest
-    if: ${{ github.actor != 'apitree-github-actions[bot]' }}
+    # The release pull request is skipped; the app's changeset push to a Renovate branch is not.
+    if: ${{ github.actor != 'apitree-github-actions[bot]' || startsWith(github.head_ref, 'renovate/') }}
     permissions:
+      contents: read
       pull-requests: write
     steps:
       - name: Check Changesets status
@@ -21,17 +23,25 @@ jobs:
 
   renovate:
     runs-on: ubuntu-latest
-    if: ${{ github.actor == 'renovate[bot]' }}
+    if: ${{ github.actor == 'renovate[bot]' && startsWith(github.head_ref, 'renovate/') }}
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     steps:
+      # The changeset is pushed with the GitHub Actions app's token: a push with GITHUB_TOKEN starts no workflow, so
+      # QA would not run on the changeset commit.
+      - name: Set up Git
+        id: setup-git
+        uses: ApiTreeCZ/github-actions/.github/actions/setup-git@v0.8.2
+        with:
+          op-service-account-token: ${{ secrets.OP_APITREE_INFRA_SERVICE_ACCOUNT_TOKEN }}
+          permission-contents: 'write'
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ steps.setup-git.outputs.token }}
 
       - name: Set up project
         uses: ApiTreeCZ/github-actions/.github/actions/setup-project@v0.8.2
@@ -39,30 +49,28 @@ jobs:
           op-service-account-token: ${{ secrets.OP_APITREE_INFRA_SERVICE_ACCOUNT_TOKEN }}
 
       - name: Generate Changeset for Renovate
+        id: generate
         env:
-          SKIP_COMMIT: TRUE
+          SKIP_COMMIT: 'true'
+        # The tool reads the branch's last commit (Renovate's one) and exits 0 even when it fails, so the result is
+        # whether it wrote a file. It skips private packages (not versioned here), the root among them, so an update
+        # of root devDependencies alone writes none.
         # language=bash
         run: |
-          # Skip if the only package.json file changed is the root one
-          CHANGED_PACKAGE_JSONS=$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" -- 'package.json' 'packages/*/package.json')
-          WORKSPACE_PACKAGE_JSONS=$(echo "$CHANGED_PACKAGE_JSONS" | grep -v '^package\.json$' || echo "")
-
-          if [ -z "$WORKSPACE_PACKAGE_JSONS" ]; then
-            echo "Only root package.json changed, skipping changeset generation"
-            exit 0
+          pnpm changesets-renovate
+          CHANGESET=".changeset/renovate-$(git rev-parse --short HEAD).md"
+          if [ -f "$CHANGESET" ]; then
+            pnpm turbo run build --filter @apitree.cz/prettier-config
+            pnpm prettier --write "$CHANGESET"
+            echo "created=true" >> "$GITHUB_OUTPUT"
           fi
 
-          # Generate changeset
-          pnpm changesets-renovate
-          pnpm turbo run build --filter @apitree.cz/prettier-config
-          pnpm prettier --write .changeset/**/*.md
-
+      # Authored as renovate[bot], so Renovate keeps updating the branch; when it rebases, the changeset is added again.
       - name: Commit and Push Changeset
+        if: ${{ steps.generate.outputs.created == 'true' }}
         # language=bash
         run: |
-          git config user.name "renovate[bot]"
-          git config user.email "29139614+renovate[bot]@users.noreply.github.com"
-          git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git add .changeset
-          git commit -m "chore(renovate): add changeset" || echo "No changes to commit"
+          git -c user.name='renovate[bot]' -c user.email='29139614+renovate[bot]@users.noreply.github.com' \
+            commit -m 'chore(renovate): add changeset'
           git push
