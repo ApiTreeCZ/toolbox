@@ -9,7 +9,7 @@ enablePrePostScripts: true
 
 engineStrict: true
 
-minimumReleaseAge: 1140
+minimumReleaseAge: 1440
 
 overrides:
   prettier: 3.10.1 # https://github.com/prettier/prettier/issues/19528
