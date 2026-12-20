@@ -1,37 +1,34 @@
 import { typescript as baseTypeScriptRules, tests as baseTestsRules } from '@apitree.cz/eslint-config/rules';
+import eslintReact from '@eslint-react/eslint-plugin';
+import stylistic from '@stylistic/eslint-plugin';
 import vitest from '@vitest/eslint-plugin';
 import type { Linter } from 'eslint';
+import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import formatjs from 'eslint-plugin-formatjs';
 import jestDom from 'eslint-plugin-jest-dom';
 import * as mdx from 'eslint-plugin-mdx';
-import react from 'eslint-plugin-react';
-import reactHooks from 'eslint-plugin-react-hooks';
+import perfectionist from 'eslint-plugin-perfectionist';
 import globals from 'globals';
 
+import { plugin } from './plugin/index.js';
 import * as rules from './rules/index.js';
 
-export const config = [
-  {
-    files: ['**/*.{mdx,tsx}'],
-    plugins: { react },
-    rules: {
-      ...react.configs.flat.recommended.rules,
-      ...react.configs.flat['jsx-runtime'].rules,
-      ...rules.common,
-      ...rules.jsx,
-    },
-    settings: { react: { version: 'detect' } },
-  },
-  { files: ['**/*.{ts,tsx}'], plugins: { formatjs }, rules: { ...baseTypeScriptRules, ...rules.formatjs } },
+export const config = defineConfig(
   {
     files: ['**/*.{mdx,ts,tsx}'],
+    extends: [eslintReact.configs['recommended-typescript']],
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
-    plugins: { 'react-hooks': reactHooks },
-    rules: rules.hooks,
+    plugins: { '@stylistic': stylistic, 'apitree-react': plugin, perfectionist },
+    rules: { ...rules.common, ...rules.hooks, ...rules.jsx },
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    plugins: { formatjs },
+    rules: { ...baseTypeScriptRules, ...rules.formatjs, ...rules.typed },
   },
   {
     files: [
@@ -71,11 +68,11 @@ export const config = [
     languageOptions: mdx.configs.flat.languageOptions as Linter.LanguageOptions,
     plugins: { mdx },
     processor: mdx.createRemarkProcessor({ lintCodeBlocks: true }),
-    rules: { ...mdx.configs.flat.rules, ...rules.mdx },
+    rules: { ...mdx.configs.flat.rules },
   },
   {
     ...mdx.configs.flatCodeBlocks,
     files: ['**/*.mdx/*'],
   },
   prettier,
-] as Linter.Config[];
+);

@@ -42,6 +42,7 @@ const validate = async (config: unknown, path: string) => {
         `Config '${path}' is invalid:\n${error.issues
           .map((error) => `- ${error.path.join('.')}: ${error.message}`)
           .join('\n')}`,
+        { cause: error },
       );
     }
     throw error;

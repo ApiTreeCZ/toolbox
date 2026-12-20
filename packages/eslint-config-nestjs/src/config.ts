@@ -4,7 +4,7 @@ export const config = (apps = ['.']): Linter.Config[] => [
   {
     files: apps.map((app) => `${app}/src/**/models/**/*.ts`),
     rules: {
-      'import/no-cycle': 'off', // Allow circular dependencies in models as they might reference each other
+      'import-x/no-cycle': 'off', // Allow circular dependencies in models as they might reference each other
     },
   },
   {

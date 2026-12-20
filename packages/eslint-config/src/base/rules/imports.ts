@@ -4,19 +4,19 @@ import { extraneousDependenciesPatterns, importExtensions } from '../../constant
 import { getImportExtensionsRecord } from '../../utils.js';
 
 export const imports: Linter.RulesRecord = {
-  'import/extensions': [
+  'import-x/extensions': [
     // Avoid unnecessary file extensions in imports
     'error',
     'ignorePackages',
     getImportExtensionsRecord(importExtensions),
   ],
-  'import/no-cycle': 'error', // Disallow circular dependencies between modules
-  'import/no-extraneous-dependencies': [
+  'import-x/no-cycle': 'error', // Disallow circular dependencies between modules
+  'import-x/no-extraneous-dependencies': [
     // Avoid importing devDependencies in production code
     'error',
     { devDependencies: extraneousDependenciesPatterns },
   ],
-  'import/order': [
+  'import-x/order': [
     // Sort and group imports by type
     'error',
     {
@@ -28,7 +28,7 @@ export const imports: Linter.RulesRecord = {
       'newlines-between': 'always',
     },
   ],
-  'import/prefer-default-export': 'off', // Prefer named exports
+  'import-x/prefer-default-export': 'off', // Prefer named exports
   'unused-imports/no-unused-imports': 'error', // Disallow unused imports
   'unused-imports/no-unused-vars': ['error', { ignoreRestSiblings: true }], // Disallow unused variables
 };

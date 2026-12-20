@@ -8,7 +8,7 @@ export function assertPlugin(plugin: unknown) {
 }
 
 /**
- * Get a record of import extensions for the `import/extensions` rule.
+ * Get a record of import extensions for the `import-x/extensions` rule.
  */
 export function getImportExtensionsRecord(extensions: string[] | readonly string[]) {
   const record: Record<string, 'never'> = {};
