@@ -2,7 +2,8 @@ import eslint from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
-import imports from 'eslint-plugin-import';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import { importX } from 'eslint-plugin-import-x';
 import unicorn from 'eslint-plugin-unicorn';
 import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
@@ -32,7 +33,7 @@ export const config = defineConfig(
   },
   eslint.configs.recommended,
   {
-    extends: [imports.flatConfigs.recommended, imports.flatConfigs.typescript],
+    extends: [importX.flatConfigs.recommended, importX.flatConfigs.typescript],
     plugins: {
       '@typescript-eslint': tsEslintPlugin,
       'unused-imports': unusedImports,
@@ -59,12 +60,8 @@ export const config = defineConfig(
       ...rules.unicorn,
     },
     settings: {
-      'import/extensions': importExtensions,
-      'import/resolver': {
-        typescript: {
-          alwaysTryTypes: true,
-        },
-      },
+      'import-x/extensions': importExtensions,
+      'import-x/resolver-next': [createTypeScriptImportResolver({ alwaysTryTypes: true })],
     },
   },
   {

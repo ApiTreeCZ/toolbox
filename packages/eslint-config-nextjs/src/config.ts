@@ -27,7 +27,7 @@ export const config = (apps = ['.']): Linter.Config[] => [
       ])
       .flat(),
     rules: {
-      'react/jsx-props-no-spreading': 'off', // Allow spreading props in Next.js App layouts, _app.tsx and _document.tsx
+      'apitree-react/jsx-props-no-spreading': 'off', // Allow spreading props in Next.js App layouts, _app.tsx and _document.tsx
     },
   },
   {
