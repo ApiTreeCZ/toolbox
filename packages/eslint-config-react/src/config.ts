@@ -22,7 +22,12 @@ export const config = defineConfig(
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
-    plugins: { '@stylistic': stylistic, 'apitree-react': plugin, perfectionist },
+    plugins: {
+      'apitree-react': plugin,
+      // Names of our own, ESLint refuses to load a project's own copy of these plugins under the same name
+      'apitree-perfectionist': perfectionist,
+      'apitree-stylistic': stylistic,
+    },
     rules: { ...rules.common, ...rules.hooks, ...rules.jsx },
   },
   {
