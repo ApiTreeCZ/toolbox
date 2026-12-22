@@ -1,5 +1,11 @@
 # @apitree.cz/cli
 
+## 1.0.5
+
+### Patch Changes
+
+- 0a1fb4a: Keep the original validation error as `cause` when `sync-project-references` reports an invalid config.
+
 ## 1.0.4
 
 ### Patch Changes
