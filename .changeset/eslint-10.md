@@ -17,11 +17,12 @@ BREAKING:
   - `react/jsx-key` → `@eslint-react/no-missing-key`
   - `react/jsx-no-leaked-render` → `@eslint-react/no-leaked-conditional-rendering`
   - `react/no-danger` → `@eslint-react/dom-no-dangerously-set-innerhtml`
-  - `react/no-unstable-nested-components` → `@eslint-react/no-nested-component-definitions` and `@eslint-react/static-components`
-  - `react/jsx-sort-props` → `perfectionist/sort-jsx-props` (reserved props first, `on*` callbacks last)
-  - `react/self-closing-comp` → `@stylistic/jsx-self-closing-comp`
+  - `react/no-unstable-nested-components` → `@eslint-react/static-components` (`@eslint-react/no-nested-component-definitions` is off as it cannot allow components passed in props)
+  - `react/jsx-sort-props` → `apitree-perfectionist/sort-jsx-props` (reserved props first, `on*` callbacks last)
+  - `react/self-closing-comp` → `apitree-stylistic/jsx-self-closing-comp`
   - `react/jsx-props-no-spreading` → `apitree-react/jsx-props-no-spreading` (a rule of this preset, same `exceptions` option)
-  - `react-hooks/rules-of-hooks` → `@eslint-react/rules-of-hooks`
+  - `react-hooks/rules-of-hooks` → `@eslint-react/rules-of-hooks` (off in stories with the Storybook preset, as before)
   - `react-hooks/exhaustive-deps` → `@eslint-react/exhaustive-deps`
+  - `perfectionist` and `@stylistic` are registered under the `apitree-*` names above, so they do not clash with a copy your project loads itself
   - dropped without replacement: `react/destructuring-assignment`, `react/function-component-definition`, `react/jsx-filename-extension` (TypeScript already allows JSX in `.tsx` only)
 - After upgrading, run `pnpm dedupe` (or your package manager's equivalent) if MDX linting fails with `scopeManager.addGlobals is not a function`: `eslint-mdx` accepts `eslint-scope` 8 and 9, but ESLint 10 needs 9 and an older lockfile may keep 8.
