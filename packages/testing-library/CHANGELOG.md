@@ -1,5 +1,12 @@
 # @apitree.cz/testing-library
 
+## 1.0.6
+
+### Patch Changes
+
+- fa6e4f6: Updated dependency `jsdom` to `^29.0.0 || ^30.0.0 || ^31.0.0`.
+- 92d33b2: Updated dependency `@testing-library/jest-dom` to `^8.0.0`.
+
 ## 1.0.5
 
 ### Patch Changes
